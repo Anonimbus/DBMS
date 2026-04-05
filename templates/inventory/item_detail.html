@@ -7,6 +7,7 @@
   <a href="{% url 'inventory:item_list' %}" class="text-muted">← Back to Items</a>
 </div>
 
+<!-- Item Card -->
 <div class="card mb-4">
   <div class="card-header"><h5 class="mb-0">{{ item.item_name }}</h5></div>
   <div class="card-body">
@@ -14,21 +15,40 @@
       <tr><th width="150">Item ID</th><td>{{ item.item_id }}</td></tr>
       <tr><th>Description</th><td>{{ item.description|default:"No description." }}</td></tr>
       <tr><th>Category</th><td>{{ item.category.category_name|default:"—" }}</td></tr>
-      <tr><th>Supplier</th><td>{{ item.supplier.name|default:"—" }}</td></tr>
-      <tr>
-        <th>Quantity</th>
-        <td>
-          {{ item.total_quantity }}
-          {% if item.total_quantity == 0 %}
-            <span class="badge bg-danger ms-1">Out of Stock</span>
-          {% elif item.total_quantity <= 3 %}
-            <span class="badge bg-warning text-dark ms-1">Low Stock</span>
-          {% endif %}
-        </td>
+      <tr><th>Total Stock</th>
+          <td>
+            {{ total_stock }}
+            {% if total_stock == 0 %}
+              <span class="badge bg-danger ms-1">Out of Stock</span>
+            {% elif total_stock <= 3 %}
+              <span class="badge bg-warning text-dark ms-1">Low Stock</span>
+            {% endif %}
+          </td>
       </tr>
       <tr><th>Added</th><td>{{ item.created_at|date:"d M Y" }}</td></tr>
     </table>
   </div>
+</div>
+
+<!-- Stock Entries -->
+<div class="card mb-4">
+  <div class="card-header">Stock Entries</div>
+  <table class="table table-hover mb-0">
+    <thead class="table-light">
+      <tr><th>Supplier</th><th>Quantity</th><th>Purchase Date</th></tr>
+    </thead>
+    <tbody>
+      {% for entry in stock_entries %}
+      <tr>
+        <td>{{ entry.supplier.name }}</td>
+        <td>{{ entry.quantity }}</td>
+        <td>{{ entry.purchase_date }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="3" class="text-muted">No stock entries.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
 </div>
 
 <!-- Issue history -->
