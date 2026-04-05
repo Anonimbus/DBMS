@@ -57,8 +57,9 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
-        'APP_DIRS': True,
+        # Global templates folder
+        'DIRS': [BASE_DIR / 'templates'],
+        'APP_DIRS': True,   # look inside each app's templates folder
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.request',

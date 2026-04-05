@@ -1,0 +1,65 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Items{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Items</h2>
+  <a href="/admin/inventory/item/add/" class="btn btn-primary btn-sm">+ Add Item</a>
+</div>
+
+<!-- Search and filter -->
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-5">
+    <input type="text" name="q" value="{{ search|default:'' }}"
+           class="form-control" placeholder="Search by name...">
+  </div>
+  <div class="col-md-4">
+    <select name="category" class="form-select">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+      <option value="{{ cat.category_id }}">{{ cat.category_name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <button type="submit" class="btn btn-outline-secondary w-100">Filter</button>
+  </div>
+</form>
+
+<!-- Items table -->
+<div class="card">
+  <table class="table table-hover mb-0">
+    <thead class="table-dark">
+      <tr>
+        <th>ID</th><th>Item Name</th><th>Category</th>
+        <th>Supplier</th><th>Quantity</th><th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr {% if item.total_quantity <= 3 %}class="table-warning"{% endif %}>
+        <td>{{ item.item_id }}</td>
+        <td>{{ item.item_name }}</td>
+        <td>{{ item.category.category_name|default:"—" }}</td>
+        <td>{{ item.supplier.name|default:"—" }}</td>
+        <td>
+          {{ item.total_quantity }}
+          {% if item.total_quantity == 0 %}
+            <span class="badge bg-danger">Out</span>
+          {% elif item.total_quantity <= 3 %}
+            <span class="badge bg-warning text-dark">Low</span>
+          {% endif %}
+        </td>
+        <td>
+          <a href="{% url 'inventory:item_detail' item.pk %}"
+             class="btn btn-sm btn-outline-primary">View</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="text-muted p-3">No items found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

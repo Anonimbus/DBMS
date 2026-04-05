@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Inventory System{% endblock %}</title>
+  <!-- Bootstrap 5 for free styling -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background: #f8f9fa; }
+    .navbar-brand { font-weight: 600; }
+    .stat-card { border-left: 4px solid #0d6efd; }
+    .low-stock { background-color: #fff3cd; }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation bar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <div class="container">
+      <a class="navbar-brand" href="{% url 'inventory:dashboard' %}">
+        Inventory System
+      </a>
+      <div class="navbar-nav ms-auto">
+        <a class="nav-link" href="{% url 'inventory:dashboard' %}">Dashboard</a>
+        <a class="nav-link" href="{% url 'inventory:item_list' %}">Items</a>
+        <a class="nav-link" href="{% url 'inventory:member_list' %}">Members</a>
+        <a class="nav-link" href="{% url 'inventory:issue_list' %}">Issues</a>
+        <a class="nav-link" href="{% url 'inventory:return_list' %}">Returns</a>
+        <a class="nav-link" href="/admin/">Admin</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main content area — each page fills this block -->
+  <div class="container">
+    {% block content %}
+    {% endblock %}
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Returns{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Return Transactions</h2>
+  <a href="/admin/inventory/returntransaction/add/" class="btn btn-primary btn-sm">+ New Return</a>
+</div>
+
+<div class="card">
+  <table class="table table-hover mb-0">
+    <thead class="table-dark">
+      <tr><th>#</th><th>Issue #</th><th>Member</th><th>Items Returned</th><th>Return Date</th></tr>
+    </thead>
+    <tbody>
+      {% for ret in returns %}
+      <tr>
+        <td>{{ ret.id }}</td>
+        <td>#{{ ret.issue_transaction.id }}</td>
+        <td>{{ ret.issue_transaction.member.name }}</td>
+        <td>
+          {% for ri in ret.items.all %}
+            <span class="badge
+              {% if ri.condition == 'good' %}bg-success
+              {% elif ri.condition == 'damaged' %}bg-warning text-dark
+              {% else %}bg-danger{% endif %}">
+              {{ ri.issue_item.item.item_name }} x{{ ri.quantity_returned }} ({{ ri.condition }})
+            </span>
+          {% endfor %}
+        </td>
+        <td>{{ ret.return_date }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="text-muted p-3">No returns recorded.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
