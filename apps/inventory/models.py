@@ -1,6 +1,12 @@
 from django.db import models
 
 # Create your models here.
+''' Models List:
+Category, Supplier, Member,  
+Item, InventoryEntry,
+IssueTransaction, IssueItem,
+ReturnTransaction, ReturnItem
+'''
 class Category(models.Model):
     
     # custom primary key naming : category_id

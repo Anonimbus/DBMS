@@ -1,5 +1,11 @@
 from django.shortcuts import render, get_object_or_404 
-from .models import ( Item, Category, Supplier, Member, IssueTransaction, ReturnTransaction )
+from .models import ( Item, Category, Supplier, Member, IssueTransaction, IssueItem, ReturnTransaction )
+''' Models List:
+Category, Supplier, Member,  
+Item, InventoryEntry,
+IssueTransaction, IssueItem,
+ReturnTransaction, ReturnItem
+'''
 
 # Create your views here.
 def dashboard(request):
@@ -16,9 +22,14 @@ def dashboard(request):
 
 def item_detail(request, pk):
     item = get_object_or_404(Item, pk=pk)
+    
+    issue_history = IssueItem.objects.filter(item=item).select_related(
+        'issue', 'issue__member'
+    ).order_by('-issue__issue_date')[:10]
+
     context = {
-        'item': item,
-        'issues': item.issue_transactions.select_related('issue', 'issue__member').order_by('-issue__issue_date')[:10],
+        'item': item, 
+        'issue_history': issue_history
     }
     return render(request, 'inventory/item_detail.html', context)
 
