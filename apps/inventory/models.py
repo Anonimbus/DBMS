@@ -34,21 +34,29 @@ class Supplier(models.Model):
     def __str__(self):
         return self.name
     
+
 class Item(models.Model):
-    
     item_id = models.AutoField(primary_key=True)
-    item_name = models.CharField(max_length=255)
+    item_name = models.CharField(max_length=100)
     description = models.TextField(blank=True)
-    total_quantity = models.PositiveIntegerField(default=0)
-    
-    # Relationships - links to other tables
-    category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, related_name='items')
-    supplier = models.ForeignKey( Supplier, on_delete=models.SET_NULL, null=True, blank=True, related_name='items' )
+    category = models.ForeignKey(Category, on_delete=models.PROTECT)
+
+    # for system tracking/fraud detection
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
     def __str__(self):
-        return self.item_name
+        return self.item_name    
+    
+class InventoryEntry(models.Model):
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name='stocks')
+    supplier = models.ForeignKey(Supplier, on_delete=models.PROTECT)
+    
+    quantity = models.PositiveIntegerField()
+    purchase_date = models.DateField()
+    
+    def __str__(self):
+        return f'{self.item} - {self.supplier} (x{self.quantity})'
     
 class Member(models.Model):
     
