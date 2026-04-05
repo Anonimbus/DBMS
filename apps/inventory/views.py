@@ -10,36 +10,38 @@ from .models import (
 
 
 def dashboard(request):
-    # total stock = sum of all InventoryEntry quantities
-    stock_total = InventoryEntry.objects.aggregate(
-        total=Sum('quantity')
-    )['total'] or 0
+    items = Item.objects.annotate(
+        total_stock=Coalesce(Sum('stocks__quantity'), Value(0)),
+        issued=Coalesce(Sum('issueitem__quantity'), Value(0)),
+        returned=Coalesce(Sum('issueitem__returnitem__quantity_returned'), Value(0)),
+    )
 
-    # low stock: items whose total InventoryEntry quantity <= 3
-    from django.db.models import OuterRef, Subquery
-    low_stock_items = Item.objects.annotate(
-        stock_sum=Coalesce(Sum('stocks__quantity'), Value(0))
-    ).filter(stock_sum__lte=3)
-    
+    # compute available
+    for item in items:
+        item.available_stock = item.total_stock - item.issued + item.returned
+
+    low_stock_items = [item for item in items if item.available_stock <= 3]
+
     context = {
-        'total_items'    : Item.objects.count(),
-        'total_members'  : Member.objects.count(),
-        'total_issues'   : IssueTransaction.objects.count(),
-        'total_returns'  : ReturnTransaction.objects.count(),
-        'recent_issues'  : IssueTransaction.objects.select_related(
-                               'member'
-                           ).order_by('-issue_date')[:5],
+        'total_items': Item.objects.count(),
+        'total_members': Member.objects.count(),
+        'total_issues': IssueTransaction.objects.count(),
+        'total_returns': ReturnTransaction.objects.count(),
+        'recent_issues': IssueTransaction.objects.select_related('member').order_by('-issue_date')[:5],
         'low_stock_items': low_stock_items,
     }
-    return render(request, 'inventory/dashboard.html', context)
 
+    return render(request, 'inventory/dashboard.html', context)
 
 
 def item_list(request):
     items = Item.objects.select_related('category').annotate(
-        total_stock=Coalesce(Sum('stocks__quantity'), Value(0))
+        total_stock=Coalesce(Sum('stocks__quantity'), Value(0)),
+        issued=Coalesce(Sum('issueitem__quantity'), Value(0)),
+        returned=Coalesce(Sum('issueitem__returnitem__quantity_returned'), Value(0)),
     )
 
+    # filters first — before the for loop
     search = request.GET.get('q')
     if search:
         items = items.filter(item_name__icontains=search)
@@ -48,40 +50,51 @@ def item_list(request):
     if cat_id:
         items = items.filter(category__category_id=cat_id)
 
+    # loop runs last, after filtering is done
+    for item in items:
+        item.available_stock = item.total_stock - item.issued + item.returned
+
     context = {
-        'items': items,
+        'items'     : items,
         'categories': Category.objects.all(),
-        'search': search,
+        'search'    : search,
     }
     return render(request, 'inventory/item_list.html', context)
-
 
 def item_detail(request, pk):
     item = get_object_or_404(Item, pk=pk)
 
-    # total stock for this item across all InventoryEntry rows
-    total_stock = InventoryEntry.objects.filter(item=item).aggregate(
+    total_stock = item.stocks.aggregate(
         total=Sum('quantity')
     )['total'] or 0
 
-    # all stock entries (who supplied, how many, when)
-    stock_entries = InventoryEntry.objects.filter(
-        item=item
-    ).select_related('supplier').order_by('-purchase_date')
+    issued = IssueItem.objects.filter(item=item).aggregate(
+        total=Sum('quantity')
+    )['total'] or 0
 
-    # issue history for this item
-    issue_history = IssueItem.objects.filter(item=item).select_related(
+    returned = ReturnItem.objects.filter(
+        issue_item__item=item
+    ).aggregate(
+        total=Sum('quantity_returned')
+    )['total'] or 0
+
+    available_stock = total_stock - issued + returned
+
+    stock_entries = item.stocks.select_related('supplier').order_by('-purchase_date')
+
+    issue_items = IssueItem.objects.filter(item=item).select_related(
         'issue', 'issue__member'
     ).order_by('-issue__issue_date')[:10]
 
     context = {
-        'item'         : item,
-        'total_stock'  : total_stock,
+        'item': item,
+        'total_stock': total_stock,
+        'available_stock': available_stock,
         'stock_entries': stock_entries,
-        'issue_history': issue_history,
+        'issue_items': issue_items,
     }
-    return render(request, 'inventory/item_detail.html', context)
 
+    return render(request, 'inventory/item_detail.html', context)
 
 def member_list(request):
     members = Member.objects.all()

@@ -49,7 +49,7 @@
     {% for item in low_stock_items %}
     <li class="list-group-item low-stock">
       <a href="{% url 'inventory:item_detail' item.pk %}">{{ item.item_name }}</a>
-      - only {{ item.stock_sum }} left
+      - only {{ item.available_stock }} left
     </li>
     {% endfor %}
   </ul>

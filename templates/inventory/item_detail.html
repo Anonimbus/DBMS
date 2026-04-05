@@ -15,15 +15,16 @@
       <tr><th width="150">Item ID</th><td>{{ item.item_id }}</td></tr>
       <tr><th>Description</th><td>{{ item.description|default:"No description." }}</td></tr>
       <tr><th>Category</th><td>{{ item.category.category_name|default:"—" }}</td></tr>
-      <tr><th>Total Stock</th>
-          <td>
-            {{ total_stock }}
-            {% if total_stock == 0 %}
-              <span class="badge bg-danger ms-1">Out of Stock</span>
-            {% elif total_stock <= 3 %}
-              <span class="badge bg-warning text-dark ms-1">Low Stock</span>
-            {% endif %}
-          </td>
+      <tr><th>Total Stock</th><td>{{ total_stock }}</td></tr>
+      <tr><th>Available Stock</th>
+      <td>
+        {{ available_stock }}
+        {% if available_stock == 0 %}
+          <span class="badge bg-danger ms-1">Out of Stock</span>
+        {% elif available_stock <= 3 %}
+          <span class="badge bg-warning text-dark ms-1">Low Stock</span>
+        {% endif %}
+      </td>
       </tr>
       <tr><th>Added</th><td>{{ item.created_at|date:"d M Y" }}</td></tr>
     </table>
