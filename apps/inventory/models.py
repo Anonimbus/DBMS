@@ -26,8 +26,9 @@ class Supplier(models.Model):
     
     supplier_id = models.AutoField(primary_key=True) 
     name = models.CharField(max_length=200)
+    location = models.CharField(max_length=100, default='nepal')
     phone = models.CharField(max_length=20, blank=True)
-    email = models.EmailField(unique=True)
+    email = models.EmailField(unique=True, blank=True)
     type = models.CharField( max_length=20, choices=SUPPLIER_TYPES, default='distributor' )
     
     def __str__(self):
@@ -66,6 +67,7 @@ class Member(models.Model):
     def __str__(self):
         return f'{self.name} ({self.get_role_display()})'
     
+                                    # ISSUE ACTION    
 class IssueTransaction(models.Model):
     """Represents a transaction for issuing an item to a member.
     This model tracks which item was issued, to which member it was issued,
@@ -96,11 +98,9 @@ class IssueItem(models.Model):
     quantity = models.PositiveIntegerField()
     
     def __str__(self):
-        return f'Issue #{self.issue.id} - {self.item} (x{self.quantity})'
+        return f'{self.item} (x{self.quantity})'
     
-    # def __str__(self):
-    #     return f'{self.item} (x{self.quantity})'
-    
+                                    # RETURN ACTION
 class ReturnTransaction(models.Model):
     issue_transaction = models.ForeignKey(
         IssueTransaction,
